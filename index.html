@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Disease Prediction System</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for medical aesthetic */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e5f4fb; /* Very light clinical blue/gray */
+            background-image: radial-gradient(circle at top left, rgba(0, 150, 255, 0.05) 1%, transparent 50%),
+                              radial-gradient(circle at bottom right, rgba(0, 150, 255, 0.05) 1%, transparent 50%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+        }
+        /* Primary color theme: Teal/Cyan (clinical) */
+        .primary-color {
+            background-color: #00bcd4; /* Cyan 500 */
+        }
+        .primary-color-dark {
+            background-color: #0097a7; /* Cyan 700 */
+        }
+        .text-primary {
+            color: #00bcd4;
+        }
+        .tab-button.active {
+            background-color: #00bcd4; /* Cyan 500 */
+            color: white;
+            box-shadow: 0 4px 10px -1px rgba(0, 188, 212, 0.4), 0 2px 4px -1px rgba(0, 188, 212, 0.2);
+        }
+        .input-field {
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #b2ebf2; /* Light blue border */
+            width: 100%;
+            transition: all 0.2s;
+            background-color: #ffffff;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .input-field:focus {
+            border-color: #00bcd4; /* Cyan 500 on focus */
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.2);
+        }
+        .clinical-shadow {
+            box-shadow: 0 10px 30px rgba(0, 50, 100, 0.1);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="container mx-auto bg-white p-6 md:p-10 rounded-xl clinical-shadow">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-gray-800 flex items-center justify-center space-x-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-primary" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.5 7a.5.5 0 00-1 0v4.5a.5.5 0 00.5.5h3.5a.5.5 0 000-1H9.5V7z" clip-rule="evenodd" />
+                  <path d="M11.5 6a.5.5 0 00-.5.5v.5h-1V6.5a.5.5 0 00-.5-.5h-1a.5.5 0 000 1h1V12h-1a.5.5 0 000 1h4a.5.5 0 000-1h-1V7a.5.5 0 00-.5-.5h-1.5z" />
+                </svg>
+                <span class="text-primary">ML Health Prediction System</span>
+            </h1>
+            <p class="text-gray-500 mt-2">Simulated predictive models based on health metrics. Use for informational purposes only.</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="flex flex-wrap justify-center space-x-2 md:space-x-4 mb-8">
+            <button id="tab-diabetes" class="tab-button active px-6 py-2 rounded-full font-medium transition duration-300 text-sm md:text-base primary-color text-white" onclick="showTab('diabetes')">
+                Diabetes Prediction
+            </button>
+            <button id="tab-heart" class="tab-button px-6 py-2 rounded-full font-medium transition duration-300 text-sm md:text-base text-gray-700 hover:bg-cyan-50" onclick="showTab('heart')">
+                Heart Disease Prediction
+            </button>
+            <button id="tab-parkinson" class="tab-button px-6 py-2 rounded-full font-medium transition duration-300 text-sm md:text-base text-gray-700 hover:bg-cyan-50" onclick="showTab('parkinson')">
+                Parkinson's Prediction
+            </button>
+        </div>
+
+        <!-- Prediction Result Container -->
+        <div id="result-box" class="p-4 rounded-lg text-center mb-6 hidden" role="alert">
+            <p id="result-text" class="font-semibold"></p>
+        </div>
+
+        <!-- TAB CONTENT: DIABETES -->
+        <div id="content-diabetes" class="tab-content">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6 border-b pb-2 text-primary">Diabetes Prediction</h2>
+            <form id="form-diabetes" onsubmit="event.preventDefault(); predictDisease('diabetes')">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label for="Pregnancies" class="block text-sm font-medium text-gray-700 mb-1">Number of Pregnancies</label>
+                        <input type="number" id="Pregnancies" class="input-field" placeholder="e.g., 2" required min="0" value="1">
+                    </div>
+                    <div>
+                        <label for="Glucose" class="block text-sm font-medium text-gray-700 mb-1">Glucose Level (mg/dL)</label>
+                        <input type="number" id="Glucose" class="input-field" placeholder="e.g., 120" required min="40" value="120">
+                    </div>
+                    <div>
+                        <label for="BloodPressure" class="block text-sm font-medium text-gray-700 mb-1">Blood Pressure Value (mm Hg)</label>
+                        <input type="number" id="BloodPressure" class="input-field" placeholder="e.g., 70" required min="40" value="70">
+                    </div>
+                    <div>
+                        <label for="SkinThickness" class="block text-sm font-medium text-gray-700 mb-1">Skin Thickness (mm)</label>
+                        <input type="number" id="SkinThickness" class="input-field" placeholder="e.g., 30" required min="0" value="30">
+                    </div>
+                    <div>
+                        <label for="Insulin" class="block text-sm font-medium text-gray-700 mb-1">Insulin Level ($\mu$U/mL)</label>
+                        <input type="number" id="Insulin" class="input-field" placeholder="e.g., 100" required min="0" value="100">
+                    </div>
+                    <div>
+                        <label for="BMI" class="block text-sm font-medium text-gray-700 mb-1">BMI Value</label>
+                        <input type="number" step="0.1" id="BMI" class="input-field" placeholder="e.g., 30.5" required min="10" value="30.5">
+                    </div>
+                    <div>
+                        <label for="DiabetesPedigreeFunction" class="block text-sm font-medium text-gray-700 mb-1">Diabetes Pedigree Function</label>
+                        <input type="number" step="0.001" id="DiabetesPedigreeFunction" class="input-field" placeholder="e.g., 0.45" required min="0" value="0.45">
+                    </div>
+                    <div>
+                        <label for="Age" class="block text-sm font-medium text-gray-700 mb-1">Age of the Person</label>
+                        <input type="number" id="Age" class="input-field" placeholder="e.g., 35" required min="18" value="35">
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <button type="submit" class="w-full md:w-auto px-8 py-3 primary-color primary-color-dark text-white font-bold rounded-xl hover:bg-cyan-700 transition duration-300 shadow-md shadow-cyan-300">
+                        Run Diabetes Test
+                    </button>
+                </div>
+            </form>
+
+            <!-- AI Advice Section -->
+            <div id="ai-action-diabetes" class="mt-8 text-center hidden">
+                <button id="ai-button-diabetes" 
+                        onclick="getAIAdvice('diabetes')"
+                        class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition duration-300 shadow-md shadow-indigo-300 flex items-center justify-center mx-auto space-x-2">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 01-2.903-2.903L3.75 12l2.846-.813a4.5 4.5 0 012.903-2.903L9 5.25l.813 2.846a4.5 4.5 0 012.903 2.903L15.75 12l-2.846.813a4.5 4.5 0 01-2.903 2.903zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <span>Get AI Health Coach Advice</span>
+                </button>
+            </div>
+
+            <div id="ai-loading-diabetes" class="mt-8 text-center hidden">
+                 <svg class="animate-spin mx-auto h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                 <p class="text-primary mt-2">Generating personalized advice from the AI Health Coach...</p>
+            </div>
+
+            <div id="ai-advice-container-diabetes" class="mt-6 p-6 rounded-xl bg-gray-50 border border-gray-200 hidden">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 border-b pb-2">
+                    <h3 class="text-xl font-semibold text-primary mb-2 sm:mb-0">AI Health Coach Response</h3>
+                    <div class="flex items-center space-x-3">
+                        <div id="tts-loading-diabetes" class="hidden text-sm text-primary flex items-center space-x-1">
+                             <svg class="animate-spin h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                             <span>Generating Audio...</span>
+                        </div>
+                        <button onclick="readAdvice('diabetes')" 
+                                class="tts-button-diabetes tts-button p-2 primary-color text-white rounded-full hover:bg-cyan-600 transition disabled:opacity-50" 
+                                disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 5.793a1 1 0 01.707 0 1 1 0 010 1.414.997.997 0 01-.112.133 7.001 7.001 0 000 6.128c.04.118.112.19.112.133a1 1 0 010 1.414 1 1 0 01-.707 0 10.003 10.003 0 000-8.856zM17.485 3a1 1 0 111.414 1.414 10.99 10.99 0 000 13.172 1 1 0 11-1.414 1.414 12.99 12.99 0 010-16.000z" clip-rule="evenodd" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="ai-response-content-diabetes" class="prose max-w-none text-gray-800">
+                     <!-- LLM content goes here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT: HEART DISEASE -->
+        <div id="content-heart" class="tab-content hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6 border-b pb-2 text-primary">Heart Disease Prediction</h2>
+            <form id="form-heart" onsubmit="event.preventDefault(); predictDisease('heart')">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label for="age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                        <input type="number" id="age" class="input-field" placeholder="e.g., 52" required min="20" value="52">
+                    </div>
+                    <div>
+                        <label for="sex" class="block text-sm font-medium text-gray-700 mb-1">Sex (1: Male, 0: Female)</label>
+                        <input type="number" id="sex" class="input-field" placeholder="0 or 1" required min="0" max="1" value="1">
+                    </div>
+                    <div>
+                        <label for="cp" class="block text-sm font-medium text-gray-700 mb-1">Chest Pain Type (0-3)</label>
+                        <input type="number" id="cp" class="input-field" placeholder="e.g., 2" required min="0" max="3" value="2">
+                    </div>
+                    <div>
+                        <label for="trestbps" class="block text-sm font-medium text-gray-700 mb-1">Resting Blood Pressure (mm Hg)</label>
+                        <input type="number" id="trestbps" class="input-field" placeholder="e.g., 130" required min="90" value="130">
+                    </div>
+                    <div>
+                        <label for="chol" class="block text-sm font-medium text-gray-700 mb-1">Cholesterol (mg/dL)</label>
+                        <input type="number" id="chol" class="input-field" placeholder="e.g., 240" required min="100" value="240">
+                    </div>
+                    <div>
+                        <label for="fbs" class="block text-sm font-medium text-gray-700 mb-1">Fasting Blood Sugar > 120 (1: True, 0: False)</label>
+                        <input type="number" id="fbs" class="input-field" placeholder="0 or 1" required min="0" max="1" value="0">
+                    </div>
+                    <div>
+                        <label for="restecg" class="block text-sm font-medium text-gray-700 mb-1">Resting ECG Results (0, 1, or 2)</label>
+                        <input type="number" id="restecg" class="input-field" placeholder="e.g., 1" required min="0" max="2" value="1">
+                    </div>
+                    <div>
+                        <label for="thalach" class="block text-sm font-medium text-gray-700 mb-1">Max Heart Rate Achieved</label>
+                        <input type="number" id="thalach" class="input-field" placeholder="e.g., 160" required min="60" value="160">
+                    </div>
+                    <div>
+                        <label for="exang" class="block text-sm font-medium text-gray-700 mb-1">Exercise Induced Angina (1: Yes, 0: No)</label>
+                        <input type="number" id="exang" class="input-field" placeholder="0 or 1" required min="0" max="1" value="0">
+                    </div>
+                    <div>
+                        <label for="oldpeak" class="block text-sm font-medium text-gray-700 mb-1">ST Depression (ST segment depression induced by exercise relative to rest)</label>
+                        <input type="number" step="0.1" id="oldpeak" class="input-field" placeholder="e.g., 1.5" required min="0" value="1.5">
+                    </div>
+                    <div>
+                        <label for="slope" class="block text-sm font-medium text-gray-700 mb-1">Slope of the peak exercise ST segment (0, 1, or 2)</label>
+                        <input type="number" id="slope" class="input-field" placeholder="e.g., 2" required min="0" max="2" value="2">
+                    </div>
+                    <div>
+                        <label for="ca" class="block text-sm font-medium text-gray-700 mb-1">Number of major vessels (0-3) colored by fluoroscopy</label>
+                        <input type="number" id="ca" class="input-field" placeholder="0 to 3" required min="0" max="3" value="0">
+                    </div>
+                    <div>
+                        <label for="thal" class="block text-sm font-medium text-gray-700 mb-1">Thal: Thalassemia (1: Fixed Defect, 2: Normal, 3: Reversible Defect)</label>
+                        <input type="number" id="thal" class="input-field" placeholder="1 to 3" required min="1" max="3" value="2">
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <button type="submit" class="w-full md:w-auto px-8 py-3 primary-color text-white font-bold rounded-xl hover:bg-cyan-700 transition duration-300 shadow-md shadow-cyan-300">
+                        Run Heart Disease Test
+                    </button>
+                </div>
+            </form>
+
+             <!-- AI Advice Section -->
+            <div id="ai-action-heart" class="mt-8 text-center hidden">
+                <button id="ai-button-heart" 
+                        onclick="getAIAdvice('heart')"
+                        class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition duration-300 shadow-md shadow-indigo-300 flex items-center justify-center mx-auto space-x-2">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 01-2.903-2.903L3.75 12l2.846-.813a4.5 4.5 0 012.903-2.903L9 5.25l.813 2.846a4.5 4.5 0 012.903 2.903L15.75 12l-2.846.813a4.5 4.5 0 01-2.903 2.903zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <span>Get AI Health Coach Advice</span>
+                </button>
+            </div>
+
+            <div id="ai-loading-heart" class="mt-8 text-center hidden">
+                 <svg class="animate-spin mx-auto h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                 <p class="text-primary mt-2">Generating personalized advice from the AI Health Coach...</p>
+            </div>
+
+            <div id="ai-advice-container-heart" class="mt-6 p-6 rounded-xl bg-gray-50 border border-gray-200 hidden">
+                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 border-b pb-2">
+                    <h3 class="text-xl font-semibold text-primary mb-2 sm:mb-0">AI Health Coach Response</h3>
+                    <div class="flex items-center space-x-3">
+                        <div id="tts-loading-heart" class="hidden text-sm text-primary flex items-center space-x-1">
+                             <svg class="animate-spin h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                             <span>Generating Audio...</span>
+                        </div>
+                        <button onclick="readAdvice('heart')" 
+                                class="tts-button-heart tts-button p-2 primary-color text-white rounded-full hover:bg-cyan-600 transition disabled:opacity-50" 
+                                disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 5.793a1 1 0 01.707 0 1 1 0 010 1.414.997.997 0 01-.112.133 7.001 7.001 0 000 6.128c.04.118.112.19.112.133a1 1 0 010 1.414 1 1 0 01-.707 0 10.003 10.003 0 000-8.856zM17.485 3a1 1 0 111.414 1.414 10.99 10.99 0 000 13.172 1 1 0 11-1.414 1.414 12.99 12.99 0 010-16.000z" clip-rule="evenodd" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="ai-response-content-heart" class="prose max-w-none text-gray-800">
+                     <!-- LLM content goes here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB CONTENT: PARKINSON'S DISEASE (Re-added) -->
+        <div id="content-parkinson" class="tab-content hidden">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6 border-b pb-2 text-primary">Parkinson's Disease Prediction (Voice Metrics)</h2>
+            <form id="form-parkinson" onsubmit="event.preventDefault(); predictDisease('parkinson')">
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6 text-xs md:text-sm">
+                    <!-- Row 1 -->
+                    <div>
+                        <label for="fo" class="block font-medium text-gray-700 mb-1">MDVP:Fo(Hz) (Avg Freq)</label>
+                        <input type="number" step="0.001" id="fo" class="input-field" required value="150.000">
+                    </div>
+                    <div>
+                        <label for="fhi" class="block font-medium text-gray-700 mb-1">MDVP:Fhi(Hz) (Max Freq)</label>
+                        <input type="number" step="0.001" id="fhi" class="input-field" required value="190.000">
+                    </div>
+                    <div>
+                        <label for="flo" class="block font-medium text-gray-700 mb-1">MDVP:Flo(Hz) (Min Freq)</label>
+                        <input type="number" step="0.001" id="flo" class="input-field" required value="100.000">
+                    </div>
+                    <div>
+                        <label for="Jitter_percent" class="block font-medium text-gray-700 mb-1">MDVP:Jitter(%)</label>
+                        <input type="number" step="0.00001" id="Jitter_percent" class="input-field" required value="0.00500">
+                    </div>
+                    <div>
+                        <label for="Jitter_Abs" class="block font-medium text-gray-700 mb-1">MDVP:Jitter(Abs)</label>
+                        <input type="number" step="0.000001" id="Jitter_Abs" class="input-field" required value="0.000030">
+                    </div>
+                    
+                    <!-- Row 2 -->
+                    <div>
+                        <label for="RAP" class="block font-medium text-gray-700 mb-1">MDVP:RAP</label>
+                        <input type="number" step="0.00001" id="RAP" class="input-field" required value="0.00250">
+                    </div>
+                    <div>
+                        <label for="PPQ" class="block font-medium text-gray-700 mb-1">MDVP:PPQ</label>
+                        <input type="number" step="0.00001" id="PPQ" class="input-field" required value="0.00280">
+                    </div>
+                    <div>
+                        <label for="DDP" class="block font-medium text-gray-700 mb-1">Jitter:DDP</label>
+                        <input type="number" step="0.00001" id="DDP" class="input-field" required value="0.00750">
+                    </div>
+                    <div>
+                        <label for="Shimmer" class="block font-medium text-gray-700 mb-1">MDVP:Shimmer</label>
+                        <input type="number" step="0.0001" id="Shimmer" class="input-field" required value="0.0250">
+                    </div>
+                    <div>
+                        <label for="Shimmer_dB" class="block font-medium text-gray-700 mb-1">MDVP:Shimmer(dB)</label>
+                        <input type="number" step="0.01" id="Shimmer_dB" class="input-field" required value="0.25">
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div>
+                        <label for="APQ3" class="block font-medium text-gray-700 mb-1">Shimmer:APQ3</label>
+                        <input type="number" step="0.00001" id="APQ3" class="input-field" required value="0.01250">
+                    </div>
+                    <div>
+                        <label for="APQ5" class="block font-medium text-gray-700 mb-1">Shimmer:APQ5</label>
+                        <input type="number" step="0.00001" id="APQ5" class="input-field" required value="0.01500">
+                    </div>
+                    <div>
+                        <label for="APQ" class="block font-medium text-gray-700 mb-1">MDVP:APQ</label>
+                        <input type="number" step="0.00001" id="APQ" class="input-field" required value="0.02000">
+                    </div>
+                    <div>
+                        <label for="DDA" class="block font-medium text-gray-700 mb-1">Shimmer:DDA</label>
+                        <input type="number" step="0.00001" id="DDA" class="input-field" required value="0.03750">
+                    </div>
+                    <div>
+                        <label for="NHR" class="block font-medium text-gray-700 mb-1">NHR (Noise to Harmonic Ratio)</label>
+                        <input type="number" step="0.00001" id="NHR" class="input-field" required value="0.01000">
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div>
+                        <label for="HNR" class="block font-medium text-gray-700 mb-1">HNR (Harmonic to Noise Ratio)</label>
+                        <input type="number" step="0.01" id="HNR" class="input-field" required value="22.00">
+                    </div>
+                    <div>
+                        <label for="RPDE" class="block font-medium text-gray-700 mb-1">RPDE</label>
+                        <input type="number" step="0.001" id="RPDE" class="input-field" required value="0.500">
+                    </div>
+                    <div>
+                        <label for="DFA" class="block font-medium text-gray-700 mb-1">DFA</label>
+                        <input type="number" step="0.001" id="DFA" class="input-field" required value="0.700">
+                    </div>
+                    <div>
+                        <label for="spread1" class="block font-medium text-gray-700 mb-1">spread1</label>
+                        <input type="number" step="0.001" id="spread1" class="input-field" required value="-5.000">
+                    </div>
+                    <div>
+                        <label for="spread2" class="block font-medium text-gray-700 mb-1">spread2</label>
+                        <input type="number" step="0.001" id="spread2" class="input-field" required value="0.200">
+                    </div>
+
+                    <!-- Row 5 (Two remaining inputs) -->
+                    <div>
+                        <label for="D2" class="block font-medium text-gray-700 mb-1">D2</label>
+                        <input type="number" step="0.001" id="D2" class="input-field" required value="2.000">
+                    </div>
+                    <div>
+                        <label for="PPE" class="block font-medium text-gray-700 mb-1">PPE</label>
+                        <input type="number" step="0.001" id="PPE" class="input-field" required value="0.200">
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <button type="submit" class="w-full md:w-auto px-8 py-3 primary-color text-white font-bold rounded-xl hover:bg-cyan-700 transition duration-300 shadow-md shadow-cyan-300">
+                        Run Parkinson's Test
+                    </button>
+                </div>
+            </form>
+
+             <!-- AI Advice Section -->
+            <div id="ai-action-parkinson" class="mt-8 text-center hidden">
+                <button id="ai-button-parkinson" 
+                        onclick="getAIAdvice('parkinson')"
+                        class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition duration-300 shadow-md shadow-indigo-300 flex items-center justify-center mx-auto space-x-2">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 01-2.903-2.903L3.75 12l2.846-.813a4.5 4.5 0 012.903-2.903L9 5.25l.813 2.846a4.5 4.5 0 012.903 2.903L15.75 12l-2.846.813a4.5 4.5 0 01-2.903 2.903zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <span>Get AI Health Coach Advice</span>
+                </button>
+            </div>
+
+            <div id="ai-loading-parkinson" class="mt-8 text-center hidden">
+                 <svg class="animate-spin mx-auto h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                 <p class="text-primary mt-2">Generating personalized advice from the AI Health Coach...</p>
+            </div>
+
+            <div id="ai-advice-container-parkinson" class="mt-6 p-6 rounded-xl bg-gray-50 border border-gray-200 hidden">
+                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 border-b pb-2">
+                    <h3 class="text-xl font-semibold text-primary mb-2 sm:mb-0">AI Health Coach Response</h3>
+                    <div class="flex items-center space-x-3">
+                        <div id="tts-loading-parkinson" class="hidden text-sm text-primary flex items-center space-x-1">
+                             <svg class="animate-spin h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                             <span>Generating Audio...</span>
+                        </div>
+                        <button onclick="readAdvice('parkinson')" 
+                                class="tts-button-parkinson tts-button p-2 primary-color text-white rounded-full hover:bg-cyan-600 transition disabled:opacity-50" 
+                                disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 5.793a1 1 0 01.707 0 1 1 0 010 1.414.997.997 0 01-.112.133 7.001 7.001 0 000 6.128c.04.118.112.19.112.133a1 1 0 010 1.414 1 1 0 01-.707 0 10.003 10.003 0 000-8.856zM17.485 3a1 1 0 111.414 1.414 10.99 10.99 0 000 13.172 1 1 0 11-1.414 1.414 12.99 12.99 0 010-16.000z" clip-rule="evenodd" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="ai-response-content-parkinson" class="prose max-w-none text-gray-800">
+                     <!-- LLM content goes here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Store the last LLM response text for TTS
+        const appState = {
+            tts: {
+                diabetes: "",
+                heart: "",
+                parkinson: "", // Added Parkinson's
+            },
+            prediction: {
+                diabetes: { result: "N/A", inputs: {} },
+                heart: { result: "N/A", inputs: {} },
+                parkinson: { result: "N/A", inputs: {} }, // Added Parkinson's
+            }
+        };
+
+        const API_KEY = ""; // Automatically provided by the environment
+        const GENERATION_MODEL = 'gemini-2.5-flash-preview-09-2025';
+        const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+
+        // Helper function to decode PCM audio data and convert to WAV blob
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2; // 16-bit PCM
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRate * blockAlign;
+
+            const buffer = new ArrayBuffer(44 + pcm16.length * bytesPerSample);
+            const view = new DataView(buffer);
+
+            // RIFF chunk descriptor
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcm16.length * bytesPerSample, true);
+            writeString(view, 8, 'WAVE');
+
+            // FMT sub-chunk
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // Linear PCM
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bytesPerSample * 8, true); // Bits per sample
+
+            // DATA sub-chunk
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcm16.length * bytesPerSample, true);
+
+            // PCM data
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(offset, pcm16[i], true);
+                offset += 2;
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        // --- Core Gemini API Callers ---
+
+        /**
+         * Generic function to call the Gemini API for text generation with exponential backoff.
+         */
+        async function callGeminiAPI(systemPrompt, userQuery, maxRetries = 3) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GENERATION_MODEL}:generateContent?key=${API_KEY}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429) {
+                        if (i < maxRetries - 1) {
+                            const delay = Math.pow(2, i) * 1000;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+                    }
+
+                    if (!response.ok) {
+                        const errorBody = await response.json();
+                        throw new Error(`API call failed with status ${response.status}: ${errorBody.error.message}`);
+                    }
+
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "AI response could not be generated.";
+                } catch (error) {
+                    console.error("Gemini API Error:", error);
+                    if (i === maxRetries - 1) throw new Error("Failed to get AI response after multiple retries.");
+                }
+            }
+        }
+
+        /**
+         * Generic function to call the Gemini TTS API for audio generation with exponential backoff.
+         */
+        async function callGeminiTTS(text, maxRetries = 3) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${API_KEY}`;
+            const payload = {
+                contents: [{ parts: [{ text: text }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } // Using Kore voice
+                    }
+                }
+            };
+
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429) {
+                         if (i < maxRetries - 1) {
+                            const delay = Math.pow(2, i) * 1000;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+                    }
+
+                    if (!response.ok) {
+                        const errorBody = await response.json();
+                        throw new Error(`TTS API call failed with status ${response.status}: ${errorBody.error.message}`);
+                    }
+
+                    const result = await response.json();
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType;
+
+                    if (audioData && mimeType && mimeType.startsWith("audio/L16;rate=")) {
+                        const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)[1], 10);
+                        const pcmData = base64ToArrayBuffer(audioData);
+                        const pcm16 = new Int16Array(pcmData);
+                        const wavBlob = pcmToWav(pcm16, sampleRate);
+                        return URL.createObjectURL(wavBlob);
+                    } else {
+                        throw new Error("Invalid audio response format.");
+                    }
+
+                } catch (error) {
+                    console.error("Gemini TTS API Error:", error);
+                    if (i === maxRetries - 1) throw new Error("Failed to generate audio after multiple retries.");
+                }
+            }
+        }
+
+
+        // --- UI & State Management ---
+
+        /**
+         * Shows the prediction result in a formatted box.
+         */
+        function displayResult(message, isPositive, disease) {
+            const resultBox = document.getElementById('result-box');
+            const resultText = document.getElementById('result-text');
+
+            resultText.textContent = message;
+
+            // Apply styling based on prediction outcome
+            if (isPositive) {
+                // Warning/Danger color for positive diagnosis
+                resultBox.className = 'p-4 rounded-lg text-center mb-6 bg-red-100 border border-red-400 text-red-700 block';
+                appState.prediction[disease].result = "Likely Positive";
+            } else {
+                // Success color for negative diagnosis
+                resultBox.className = 'p-4 rounded-lg text-center mb-6 bg-green-100 border border-green-400 text-green-700 block';
+                appState.prediction[disease].result = "Likely Negative";
+            }
+            // Show the AI action button after a prediction is made
+            document.getElementById(`ai-action-${disease}`).classList.remove('hidden');
+            document.getElementById(`ai-advice-container-${disease}`).classList.add('hidden');
+        }
+
+        /**
+         * Handles tab switching logic.
+         */
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active', 'primary-color', 'text-white', 'shadow-md'));
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.add('text-gray-700', 'hover:bg-cyan-50'));
+
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            activeTab.classList.add('active', 'primary-color', 'text-white', 'shadow-md');
+            activeTab.classList.remove('text-gray-700', 'hover:bg-cyan-50');
+            
+            document.getElementById('result-box').classList.add('hidden');
+        }
+
+        /**
+         * Safely extracts and converts form input values to floats, and stores them.
+         */
+        function getValidatedInputs(ids, disease) {
+            const values = {};
+            const inputElements = [];
+            for (const id of ids) {
+                const inputElement = document.getElementById(id);
+                inputElements.push(inputElement);
+                const value = inputElement.value.trim();
+                
+                if (value === '' || isNaN(parseFloat(value))) {
+                    displayResult(`Error: Please enter a valid numerical value for ${inputElement.previousElementSibling.textContent.trim()}.`, true, disease);
+                    return null;
+                }
+                values[id] = parseFloat(value);
+            }
+
+            // Store inputs for AI call later
+            appState.prediction[disease].inputs = values;
+            
+            // Return array for local prediction function
+            return ids.map(id => values[id]);
+        }
+
+
+        // --- Prediction Logic (Simulated) ---
+
+        function predictDisease(disease) {
+            let ids;
+            let predictor;
+
+            switch (disease) {
+                case 'diabetes':
+                    ids = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI', 'DiabetesPedigreeFunction', 'Age'];
+                    predictor = runDiabetesPrediction;
+                    break;
+                case 'heart':
+                    ids = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalach', 'exang', 'oldpeak', 'slope', 'ca', 'thal'];
+                    predictor = runHeartDiseasePrediction;
+                    break;
+                case 'parkinson':
+                    ids = ['fo', 'fhi', 'flo', 'Jitter_percent', 'Jitter_Abs', 'RAP', 'PPQ', 'DDP', 'Shimmer', 'Shimmer_dB', 'APQ3', 'APQ5', 'APQ', 'DDA', 'NHR', 'HNR', 'RPDE', 'DFA', 'spread1', 'spread2', 'D2', 'PPE'];
+                    predictor = runParkinsonPrediction;
+                    break;
+                default:
+                    return;
+            }
+
+            const inputs = getValidatedInputs(ids, disease);
+            if (!inputs) return;
+
+            predictor(inputs, disease);
+        }
+        
+        // Diabetes Prediction Logic (Simulated Heuristic)
+        function runDiabetesPrediction(inputs, disease) {
+            const [Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, DiabetesPedigreeFunction, Age] = inputs;
+
+            const risk_factors = 
+                (Glucose > 140 ? 1 : 0) + 
+                (BMI > 30 ? 1 : 0) +
+                (Age > 40 ? 1 : 0) +
+                (Pregnancies > 3 ? 1 : 0) +
+                (DiabetesPedigreeFunction > 0.6 ? 1 : 0);
+            
+            let isDiabetic = false;
+
+            if (Glucose > 180 || (risk_factors >= 3 && Glucose > 126)) {
+                isDiabetic = true;
+            }
+
+            if (isDiabetic) {
+                displayResult('The person is likely diabetic (High Risk - Simulated Result).', true, disease);
+            } else {
+                displayResult('The person is likely NOT diabetic (Low Risk - Simulated Result).', false, disease);
+            }
+        }
+
+        // Heart Disease Prediction Logic (Simulated Heuristic)
+        function runHeartDiseasePrediction(inputs, disease) {
+            const [age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal] = inputs;
+
+            let risk_score = 0;
+
+            if (cp === 3) risk_score += 2;
+            else if (cp === 1 || cp === 2) risk_score += 1;
+            
+            if (trestbps > 140) risk_score += 1;
+            
+            if (chol > 240) risk_score += 1;
+            
+            if (exang === 1) risk_score += 2;
+
+            if (oldpeak > 1.5) risk_score += 1;
+
+            if (ca > 0) risk_score += ca; 
+
+            if (thal === 1 || thal === 3) risk_score += 2;
+
+
+            let isHeartDisease = risk_score >= 5;
+
+            if (isHeartDisease) {
+                displayResult('The person has indicators of heart disease (High Risk Score - Simulated Result).', true, disease);
+            } else {
+                displayResult('The person shows no immediate signs of heart disease (Low Risk Score - Simulated Result).', false, disease);
+            }
+        }
+        
+        // Parkinson's Prediction Logic (Simulated Heuristic)
+        function runParkinsonPrediction(inputs, disease) {
+            const [fo, fhi, flo, Jitter_percent, Jitter_Abs, RAP, PPQ, DDP, Shimmer, Shimmer_dB, APQ3, APQ5, APQ, DDA, NHR, HNR, RPDE, DFA, spread1, spread2, D2, PPE] = inputs;
+
+            let risk_score = 0;
+
+            // Voice instability markers (Higher values suggest greater probability)
+            if (Jitter_percent > 0.007) risk_score += 2;
+            if (Shimmer_dB > 0.3) risk_score += 2;
+            if (NHR > 0.025) risk_score += 1; // High noise in voice
+            
+            // HNR (Lower values suggest greater probability)
+            if (HNR < 20.0) risk_score += 2; 
+
+            // spread1 (More negative values suggest greater probability)
+            if (spread1 < -5.6) risk_score += 1;
+
+            let isParkinson = risk_score >= 5;
+
+            if (isParkinson) {
+                displayResult("The person's voice metrics indicate a high probability of Parkinson's Disease (Simulated Result).", true, disease);
+            } else {
+                displayResult("The person's voice metrics appear normal (Low Risk - Simulated Result).", false, disease);
+            }
+        }
+
+        // --- Gemini AI Logic (Text Generation and TTS) ---
+
+        /**
+         * Calls the Gemini API to get contextual health advice.
+         */
+        async function getAIAdvice(disease) {
+            const loadingEl = document.getElementById(`ai-loading-${disease}`);
+            const actionEl = document.getElementById(`ai-action-${disease}`);
+            const adviceContainer = document.getElementById(`ai-advice-container-${disease}`);
+            const responseContentEl = document.getElementById(`ai-response-content-${disease}`);
+            const ttsButton = document.querySelector(`.tts-button-${disease}`);
+
+            // 1. Setup UI for loading
+            actionEl.classList.add('hidden');
+            adviceContainer.classList.add('hidden');
+            loadingEl.classList.remove('hidden');
+            responseContentEl.innerHTML = '';
+            ttsButton.disabled = true;
+
+            try {
+                // 2. Construct Prompt
+                const inputs = appState.prediction[disease].inputs;
+                const result = appState.prediction[disease].result;
+
+                let userQuery = `You are a friendly, non-medical AI health coach. A user has received a ${result} prediction for ${disease} based on the following metrics:`;
+                
+                // Format inputs into a list
+                const inputList = Object.entries(inputs).map(([key, value]) => {
+                    const labelEl = document.querySelector(`label[for="${key}"]`);
+                    const labelText = labelEl ? labelEl.textContent.replace(/\(.+\)/, '').trim() : key;
+                    return `**${labelText}**: ${value}`;
+                }).join(', ');
+
+                userQuery += ` ${inputList}. `;
+
+                const systemPrompt = "Act as a friendly, non-medical AI health coach. Provide a concise, single paragraph explaining the result and the meaning of the key abnormal inputs in simple terms, followed by a bulleted list of 4 actionable, general lifestyle recommendations to maintain or improve their health status. Focus on metrics like Glucose, BMI, Cholesterol, Jitter, Shimmer, and HNR.";
+
+                // 3. Call LLM API
+                const adviceText = await callGeminiAPI(systemPrompt, userQuery);
+
+                // 4. Update state and UI
+                appState.tts[disease] = adviceText;
+                responseContentEl.innerHTML = marked.parse(adviceText); // Use marked.js for Markdown to HTML conversion (assumed available)
+                adviceContainer.classList.remove('hidden');
+                ttsButton.disabled = false;
+
+            } catch (error) {
+                const errorMessage = `An error occurred while fetching AI advice: ${error.message}. Please try again.`;
+                responseContentEl.textContent = errorMessage;
+                adviceContainer.classList.remove('hidden');
+                console.error(error);
+            } finally {
+                loadingEl.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Calls the Gemini TTS API and plays the audio.
+         */
+        async function readAdvice(disease) {
+            const textToSpeak = appState.tts[disease];
+            const ttsLoadingEl = document.getElementById(`tts-loading-${disease}`);
+            const ttsButton = document.querySelector(`.tts-button-${disease}`);
+            const ttsIcon = ttsButton.querySelector('svg');
+
+            if (!textToSpeak) {
+                displayResult('Error: No AI advice available to read.', true, disease);
+                return;
+            }
+
+            // 1. Setup UI for loading
+            ttsIcon.classList.add('hidden');
+            ttsLoadingEl.classList.remove('hidden');
+            ttsButton.disabled = true;
+            
+            try {
+                // 2. Call TTS API
+                const audioUrl = await callGeminiTTS(textToSpeak);
+                
+                // 3. Play audio
+                const audio = new Audio(audioUrl);
+                audio.play();
+
+                // 4. Clean up audio URL when finished
+                audio.onended = () => URL.revokeObjectURL(audioUrl);
+
+            } catch (error) {
+                displayResult(`Error generating audio: ${error.message}`, true, disease);
+                console.error(error);
+            } finally {
+                // 5. Reset UI
+                ttsLoadingEl.classList.add('hidden');
+                ttsIcon.classList.remove('hidden');
+                ttsButton.disabled = false;
+            }
+        }
+
+        // --- Utility for Markdown to HTML (Using simplified internal parser since marked.js is external) ---
+        function parseMarkdown(markdown) {
+            let html = markdown;
+
+            // Simple markdown replacements
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'); // Bold
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>'); // Italic
+
+            // Convert bullet points (must handle nested structures which is hard, stick to simple lists)
+            html = html.split('\n').map(line => {
+                if (line.trim().startsWith('* ')) {
+                    return '<li>' + line.trim().substring(2).trim() + '</li>';
+                }
+                if (line.trim().startsWith('- ')) {
+                    return '<li>' + line.trim().substring(2).trim() + '</li>';
+                }
+                return line;
+            }).join('\n');
+
+            // Wrap contiguous list items
+            html = html.replace(/(\n?<li>[^<]+<\/li>\n?)+/g, (match) => {
+                return '<ul>' + match + '</ul>';
+            });
+
+            // Convert double newlines to paragraphs
+            html = html.split('\n\n').map(p => {
+                if (p.trim() && !p.trim().startsWith('<ul>') && !p.trim().startsWith('<li>')) {
+                    return '<p>' + p.trim().replace(/\n/g, '<br>') + '</p>';
+                }
+                return p;
+            }).join('');
+            
+            return html;
+        }
+
+        // Override the built-in marked.parse function (which doesn't exist) with our simple parser
+        const marked = { parse: parseMarkdown };
+
+        // Initialize the app on load
+        window.onload = () => {
+            showTab('diabetes');
+        };
+    </script>
+</body>
+</html>
